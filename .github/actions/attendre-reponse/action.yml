@@ -1,0 +1,48 @@
+# notre action: attendre qu'une adresse reponde sur un port donné, avec un timeout
+# Elle sert à deux endroits: CI et dans la livraison, pour attendre que le serveur web soit prêt avant de lancer les tests ou de faire un test de santé.
+
+name: attendre-reponse
+description: Intérroger une adresse jusqu'à ce qu'elle réponde sur un port donné, avec un timeout
+inputs:
+  adresse:
+    description: 'Adresse à interroger '
+    required: true
+  contient:
+    description: 'Contenu attendu dans la réponse (optionnel)'
+    required: true
+  certificat:
+    description: 'vérifier par défaut ou ignorer le certificat SSL (optionnel)'
+    default: verifier
+
+runs:
+  using: "composite"
+  steps:
+    - name: attendre la réponse
+      shell: bash
+      env:
+        ADRESSE: ${{ inputs.adresse }}
+        CONTIENT: ${{ inputs.contient }}
+        CERTIFICAT: ${{ inputs.certificat }}
+      run: |
+        option=(
+          --max-time 10
+          --silent
+          --show-error
+        )
+        if [ "$CERTIFICAT" = "ignorer" ]; then
+          option+=("--insecure")
+        fi
+        if [ -n "$CONTIENT" ]; then
+          option+=("--fail")
+        fi
+        echo "Interroger $ADRESSE jusqu'à ce qu'elle réponde avec le contenu attendu (timeout 10s par requête, 240s au total)"
+        for i in {1..24}; do
+          echo "Tentative $i..."
+          if curl "${option[@]}" "$ADRESSE" | grep -q "$CONTIENT"; then
+            echo "Réponse reçue avec le contenu attendu."
+            exit 0
+          fi
+          sleep 10
+        done
+        echo "Erreur: L'adresse $ADRESSE n'a pas répondu avec le contenu attendu après 240 secondes."
+        exit 1
