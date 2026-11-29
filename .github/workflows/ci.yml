@@ -34,9 +34,9 @@ jobs:
           sed -i "s|^DOSSIER_SAUVEGARDE=.*|DOSSIER_SAUVEGARDE=$RUNNER_TEMP/sauvegarde|" .env
       - name: verifier le compose.yml
         run: |
-            docker -f compose.production.yml config  --quiet
+            docker compose -f compose.production.yml config  --quiet
       - name: lancer les six services
-        run:  docker -f compose.production.yml up -d --build --wait --wait-timeout 240
+        run:  docker compose -f compose.production.yml up -d --build --wait --wait-timeout 240
       - name: attendre que le serveur web réponde
         uses: ./.github/actions/attendre-reponse
         with:
@@ -53,9 +53,9 @@ jobs:
       - name: les journaux du serveur web
         if: failure()
         run: |
-              docker -f compose.production.yml ps --all
-              docker -f compose.production.yml logs --tail=50
+              docker compose -f compose.production.yml ps --all
+              docker compose -f compose.production.yml logs --tail=50
       - name: tout arreter
         if: always()
-        run:  docker -f compose.production.yml down --volumes --remove-orphans
+        run:  docker compose -f compose.production.yml down --volumes --remove-orphans
         
