@@ -1,12 +1,11 @@
 # Mboa Market
 
-[![CI](https://github.com/À-COMPLÉTER/mboa-market/actions/workflows/ci.yml/badge.svg)](https://github.com/À-COMPLÉTER/mboa-market/actions/workflows/ci.yml)
+[![CI](https://github.com/said-mounpain/mboa-market/actions/workflows/ci.yml/badge.svg)](https://github.com/said-mounpain/mboa-market/actions/workflows/ci.yml)
 
 La boutique en ligne d'un marché de quartier : six conteneurs, décrits dans un seul fichier,
 `compose.yaml`. Projet 2 de la formation « Devenir ingénieur DevOps ».
 
-<!-- À COMPLÉTER : remplace ce commentaire par une phrase à toi : ce que tu as construit, et pour qui. -->
-
+> Dans cette formation, j'ai appris comment sont déployées la majorité des applications web sur internet grâce à Docker compose et des serveurs web Nginx et reverse prox Traefix afin d chiffrer les échanges.
 ## Ce qu'il y a dedans
 
 ```mermaid
@@ -44,7 +43,7 @@ flowchart LR
 Sur un serveur Linux avec Docker Engine et le plugin Compose (`docker compose version`) :
 
 ```bash
-git clone https://github.com/À-COMPLÉTER/mboa-market.git
+git clone https://github.com/said-mounpain/mboa-market.git
 cd mboa-market
 cp .env.exemple .env && chmod 600 .env
 sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
@@ -99,11 +98,11 @@ gardée plusieurs semaines, et une copie hors du serveur (la règle 3-2-1).
   `127.0.0.1`.
 
 ## Ce que j'ai appris
-
-<!-- À COMPLÉTER : remplace ce commentaire par trois choses que tu as apprises, avec tes mots. -->
+- J'ai appris a créer un fichier docker compose de A-Z
+- Créer une image de Docker et optimiser sa taille avec le multi-staging
+- Utiliser Traefik comme reverse proxy et sécuriser les requêtes web en utilisant un certificat
 
 ## Auteur
 
-À COMPLÉTER : ton prénom, ton nom, et un lien vers ton profil (GitHub ou LinkedIn).
-
+Said mounpain : https://github.com/said-mounpain
 Licence MIT : voir `LICENSE`.
