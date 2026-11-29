@@ -46,7 +46,7 @@ jobs:
               uses: ./.github/actions/attendre-response
               with: 
                 addresse: "http://localhost/api/sante"
-                contient: '"etat":"ok"'
+                contient: '"etat":"oki"'
                 certificat: "ignorer"
 
             - name: attendre reponse du site web 
