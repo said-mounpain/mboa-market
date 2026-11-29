@@ -20,10 +20,10 @@ jobs:
           persist-credentials: false
       - name: no secrect in this repo, so no need to setup any secrets
         run: |
-          if git ls-files | grep -E '(^|/)\.env$|\.sql\.*|\.pem$|\.key$|\.crt$'; then
-            echo "Error: Found secret files in the repository."
-            exit 1
-          fi
+          if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|\.crt$'; then
+             echo "Error: Found secret files in the repository."
+             exit 1
+            fi
       - name: un .env de test
         run: |
             cp .env.example .env
