@@ -36,7 +36,7 @@ jobs:
         run: |
             docker compose config  --quiet
       - name: lancer les six services
-        run:  docker compose up -d --build --wait --wait-timeout 240s
+        run:  docker compose up -d --build --wait --wait-timeout 240
       - name: attendre que le serveur web réponde
         uses: ./.github/actions/attendre-reponse
         with:
