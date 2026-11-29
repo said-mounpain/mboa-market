@@ -1,61 +1,67 @@
-name: ci
-on:
+name: ci 
+on: 
   pull_request:
   push:
     branches: [main]
 
-permissions: {}
+permissions: {}     
 
-jobs:
-  tests:
-    name: Run tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - name: clone the code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: no secrect in this repo, so no need to setup any secrets
-        run: |
-          if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|\.crt$'; then
-             echo "Error: Found secret files in the repository."
-             exit 1
-            fi
-      - name: un .env de test
-        run: |
-          cp .env.exemple .env
-          sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env
-          sed -i "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 16)|" .env
-          sed -i "s|^MBOA_JETON=.*|MBOA_JETON=$(openssl rand -hex 16)|" .env
-          sed -i "s|^DOMAINE=.*|DOMAINE=localhost|" .env
-          sed -i "s|^DOSSIER_SAUVEGARDE=.*|DOSSIER_SAUVEGARDE=$RUNNER_TEMP/sauvegarde|" .env
-      - name: verifier le compose.yml
-        run: |
-            docker compose -f compose.production.yml config  --quiet
-      - name: lancer les six services
-        run:  docker compose -f compose.production.yml up -d --build --wait --wait-timeout 240
-      - name: attendre que le serveur web réponde
-        uses: ./.github/actions/attendre-reponse
-        with:
-          adresse: "http://localhost/api/sante"
-          contient: '"etat":"ok"'
-          certificat: "ignorer"
-      - name: attendre la réponse du site web
-        uses: ./.github/actions/attendre-reponse
-        with:
-          adresse: "http://localhost/"
-          contient: "MBOA-Market"
-          certificat: "ignorer"
+jobs: 
+    tests: 
+        name: run tests 
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions: 
+            contents: read
+        steps: 
+            - name: clone the code 
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                persist-credentials: false
 
-      - name: les journaux du serveur web
-        if: failure()
-        run: |
-              docker compose -f compose.production.yml ps --all
-              docker compose -f compose.production.yml logs --tail=50
-      - name: tout arreter
-        if: always()
-        run:  docker compose -f compose.production.yml down --volumes --remove-orphans
-        
+            - name: no secrets in this repo 
+              run: |
+                if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|\.crt$'; then
+                  echo "des secrets ont ete trouve dans le repo, merci de les supprimer"
+                  exit 1
+                fi
+
+            - name: un .env de test 
+              run: |
+                cp .env.exemple .env
+                sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -base64 16)|" .env
+                sed -i "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -base64 16)|" .env
+                sed -i "s|^MBOA_JETON=.*|MBOA_JETON=$(openssl rand -base64 16)|" .env
+                sed -i "s|^DOMAINE=.*|DOMAINE=localhost|" .env
+                sed -i "s|^DOSSIER_SAUVEGARDE=.*|DOSSIER_SAUVEGARDE=${RUNNER_TEMP}/sauvegarde|" .env
+
+                
+            - name: verifier que compose.yaml est valide 
+              run: docker compose -f compose.production.yml config --quiet 
+
+            - name: lancer les six services 
+              run: docker compose -f compose.production.yml up -d --build --wait --wait-timeout 240 
+            
+            - name: attendre que le service web reponde
+              uses: ./.github/actions/attendre-response
+              with: 
+                addresse: "http://localhost/api/sante"
+                contient: '"etat":"ok"'
+                certificat: "ignorer"
+
+            - name: attendre reponse du site web 
+              uses: ./.github/actions/attendre-response
+              with: 
+                addresse: "http://localhost/"
+                contient: "Mboa Market"
+                certificat: "ignorer"
+
+            - name: les journaux  
+              if: failure()
+              run: | 
+                docker compose -f compose.production.yml ps --all 
+                docker compose -f compose.production.yml logs --tail=50  
+                
+            - name: tout arreter 
+              if: always()
+              run: docker compose -f compose.production.yml down --volumes --remove-orphans    
