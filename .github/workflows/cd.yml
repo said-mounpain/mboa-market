@@ -1,64 +1,69 @@
-# Livraison continue (CD) workflow for GitHub Actions
-name: livraison continue (CD)
+# livraison continue (CD) workflow for GitHub Actions 
 
-on:
+name: livraison continue 
+
+on: 
   push:
-     tags: ["v[0-9]+.[0-9]+.[0-9]+"]  # only run on tags like v1.2.3
-permissions: {}
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]  # only run on tags like v1.2.3
 
-concurrency:
+permissions: {} 
+
+concurrency: 
   group: livraison-continue
-  cancel-in-progress: false
+  cancel-in-progress: false 
 
 jobs:
-  tests:
-    name: run tests
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
+  tests: 
+    name: run tests 
+    uses: $/.github/workflows/ci.yml    
+    permissions: 
+      contents: read 
 
-  images:
-    name: build images
+  images: 
+    name: build images 
     needs: tests
     runs-on: ubuntu-24.04
-    permissions:
+    permissions: 
       contents: read
       packages: write
     env:
       MBOA_VERSION: ${{ github.ref_name }}
     steps:
-      - name: clone le code
+      - name: cloner le code 
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: se connecter à GitHub Container Registry
+      
+      - name: se connecter a ghcr.io 
         env:
           JETON: ${{ github.token }}
-        run: echo "${JETON}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+        run: echo $JETON | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-      - name: construire et pousser les trois images
-        run: |
-          cp .env.exemple .env
+      - name: construire et pouser les trois image
+        run: | 
+          cp .env.exemple .env 
+          # Recuperer les variable au niveau Secrets du repo (Settings / Secrets and variables / Actions)
           docker compose -f compose.production.yml build backend frontend sauvegarde
           docker compose -f compose.production.yml push backend frontend sauvegarde
+    
 
-  release:
+  release: 
     name: create release
-    needs: images
+    needs: images 
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - name: créer la release avec ses notes
+      - name: creer la release avec ses notes 
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ github.ref_name }}
         run: |
-          if gh release view "${VERSION}" 2>/dev/null; then
-            echo "Release ${VERSION} already exists"
+          if gh release view $VERSION 2>/dev/null; then
+            echo "la release $VERSION existe deja"
           else
-            gh release create "${VERSION}" --repo "${GH_REPO}" --title "${VERSION}" --notes "Release ${VERSION}"
+            echo "creer la release $VERSION"
+            gh release create $VERSION --repo $GH_REPO --title "Release $VERSION" --notes-file ./RELEASE-NOTES.md
           fi
