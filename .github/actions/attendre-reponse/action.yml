@@ -1,41 +1,43 @@
-# notre action: attendre qu'une adresse reponde sur un port donné, avec un timeout
-# Elle sert à deux endroits: CI et dans la livraison, pour attendre que le serveur web soit prêt avant de lancer les tests ou de faire un test de santé.
+# Notre action : attendre qu'une adresse réponde sur un port donné, avec un timeout
+# Elle sert à deux endroits : CI et livraison, pour attendre que le serveur web soit prêt.
 
 name: attendre-reponse
-description: Intérroger une adresse jusqu'à ce qu'elle réponde sur un port donné, avec un timeout
+description: Interroger une adresse jusqu'à ce qu'elle réponde sur un port donné, avec un timeout
 inputs:
   adresse:
-    description: 'Adresse à interroger '
+    description: 'Adresse à interroger'
     required: true
   contient:
-    description: 'Contenu attendu dans la réponse (optionnel)'
+    description: 'Contenu attendu dans la réponse'
     required: true
   certificat:
-    description: 'vérifier par défaut ou ignorer le certificat SSL (optionnel)'
+    description: 'Vérifier par défaut ou ignorer le certificat SSL (optionnel)'
+    required: false
     default: verifier
-runs: 
-  using: "composite" 
-  steps: 
-    - shell: bash 
-      env: 
-        ADDRESSE: ${{ inputs.addresse }}
+
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      env:
+        ADRESSE: ${{ inputs.adresse }}
         CONTIENT: ${{ inputs.contient }}
         CERTIFICAT: ${{ inputs.certificat }}
-      run: | 
+      run: |
         options=(--max-time 5 --silent --show-error)
         if [ "$CERTIFICAT" = "ignorer" ]; then
           options+=(--insecure)
-        fi 
+        fi
 
         for i in {1..30}; do
-          echo "interroger $ADDRESSE (tentative $i/30)"
-          reponse=$(curl "${options[@]}" "$ADDRESSE" 2>&1 | tr '\n' ' ') || true 
+          echo "Interroger $ADRESSE (tentative $i/30)"
+          reponse=$(curl "${options[@]}" "$ADRESSE" 2>&1 | tr '\n' ' ') || true
           if grep -qF -- "$CONTIENT" <<< "$reponse"; then
-            echo "reponse recue: $reponse"
+            echo "Réponse reçue : $reponse"
             exit 0
           fi
           sleep 2
         done
-  
-        echo "aucune reponse recue apres 30 tentatives"
+
+        echo "Aucune réponse reçue après 30 tentatives"
         exit 1
