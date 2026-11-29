@@ -3,9 +3,7 @@ name: livraison continue (CD)
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
-
+     tags: ["v[0-9]+.[0-9]+.[0-9]+"]  # only run on tags like v1.2.3
 permissions: {}
 
 concurrency:
