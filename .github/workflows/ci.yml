@@ -40,7 +40,7 @@ jobs:
         run: docker compose -f compose.yaml config --quiet
 
       - name: lancer les six services
-        run: docker compose -f compose.yaml up -d --build --wait --wait-timeout 240
+        run: docker compose -f compose.production.yml up -d --build --wait --wait-timeout 240
 
       - name: attendre que le service web reponde
         uses: ./.github/actions/attendre-reponse
