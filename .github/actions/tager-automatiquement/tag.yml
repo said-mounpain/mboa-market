@@ -1,0 +1,38 @@
+name: auto-tag
+
+on:
+  workflow_run:
+    workflows: ["ci"] # Doit correspondre exactement au 'name:' dans ci.yml
+    types:
+      - completed
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  tag:
+    name: create and push tag
+    # Indispensable : workflow_run se déclenche même si la CI échoue
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: cloner le commit validé par la CI
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          token: ${{ secrets.PAT_TAG }}
+
+      - name: calculer et pousser le nouveau tag
+        run: |
+          LAST_TAG=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+          LAST_TAG=${LAST_TAG:-v0.0.0}
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "${LAST_TAG#v}"
+          NEW_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+
+          echo "Ancien tag : $LAST_TAG -> Nouveau tag : $NEW_TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "$NEW_TAG"
+          git push origin "$NEW_TAG"
