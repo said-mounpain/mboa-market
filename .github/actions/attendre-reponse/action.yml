@@ -40,4 +40,8 @@ runs:
         done
 
         echo "Aucune réponse reçue après 30 tentatives"
+<<<<<<< HEAD
         exit 1
+=======
+        exit 1
+>>>>>>> 3961dcd (feat: ajout du bot de mise à jour automatique des dépendances)
